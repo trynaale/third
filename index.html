@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Chinese</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--view-height:100svh;--hanzi-size:280px;--gap:12px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000}body{min-height:100svh;overflow-x:hidden;-webkit-font-smoothing:antialiased}button,input{-webkit-tap-highlight-color:transparent;font:inherit}button{touch-action:manipulation;cursor:pointer}svg{display:block;pointer-events:none}[hidden]{display:none!important}
+.app{position:absolute;left:50%;top:clamp(72px,calc(var(--view-height)*.34),340px);transform:translateX(-50%);width:min(560px,calc(100% - 40px));padding-bottom:max(24px,env(safe-area-inset-bottom));transition:top .18s ease}.app.has-text{top:max(18px,env(safe-area-inset-top))}
+.search{height:68px;width:100%;display:flex;gap:16px;align-items:center;padding:0 21px;background:#fff;border-radius:18px;box-shadow:0 0 0 1px #ffffff0a}.search svg{width:21px;height:21px;flex-shrink:0;color:#737373}#word{color-scheme:light;color:#000;background:transparent;border:0;outline:none;min-width:0;width:100%;height:100%;padding:0;border-radius:0;font-size:25px;letter-spacing:.2px;caret-color:#000}#word::-webkit-search-cancel-button,#word::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.results{margin-top:18px;animation:emerge .24s cubic-bezier(.2,.75,.25,1) both}.voice-panel{background:#fff;color:#000;border-radius:18px;padding:14px 18px 12px}.voice-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.repeat{display:flex;align-items:center;gap:9px;min-height:44px;background:#000;color:#fff;border:1px solid #000;border-radius:13px;padding:0 14px;font-size:17px}.repeat svg{width:22px;height:22px}.repeat.active{background:#fff;color:#000}.speed-value{font-size:17px;font-variant-numeric:tabular-nums;color:#555}.speed-slider{display:block;appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:9px 0 0;background:transparent;cursor:pointer;touch-action:pan-y;color-scheme:light;--progress:100%}.speed-slider::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,#000 0 var(--progress),#d2d2d2 var(--progress) 100%)}.speed-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:23px;height:23px;background:#000;border:0;border-radius:50%;margin-top:-10px}.speed-slider::-moz-range-track{height:3px;background:#d2d2d2;border-radius:3px}.speed-slider::-moz-range-progress{height:3px;background:#000}.speed-slider::-moz-range-thumb{width:23px;height:23px;background:#000;border:0;border-radius:50%}.scale{display:flex;justify-content:space-between;color:#777;font-size:11px}
+.stroke-section{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:12px}.stroke-empty{display:none}.hanzi-grid{cursor:pointer;position:relative;width:var(--hanzi-size);height:var(--hanzi-size);background:#fff;border-radius:18px;overflow:hidden;isolation:isolate;color:#000}.grid-v,.grid-h{position:absolute;background:#dedede;pointer-events:none}.grid-v{height:100%;width:1px;left:50%}.grid-h{width:100%;height:1px;top:50%}#hanziTarget{position:absolute;inset:0;display:grid;place-items:center}#hanziTarget svg{width:100%;height:100%}.hanzi-fallback{position:absolute;inset:0;display:none;place-items:center;font-size:calc(var(--hanzi-size)*.66);font-family:"Kaiti SC",KaiTi,serif;color:#b1b1b1;pointer-events:none}.stroke-nav{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.stroke-button{display:grid;place-items:center;width:58px;height:52px;border:1px solid #fff;background:#fff;color:#000;border-radius:14px;padding:0;transition:transform .16s}.stroke-button svg{width:23px;height:23px}.stroke-button:active:not(:disabled),.repeat:active{transform:scale(.94)}.stroke-button:disabled{background:#101010;border-color:#353535;color:#686868;cursor:default}.count{min-width:44px;text-align:center;color:#aaa;font-size:14px;font-variant-numeric:tabular-nums}.sources{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:12px;color:#aaa;font-size:12px;line-height:1.6;text-align:center}.sources a{color:inherit;text-underline-offset:3px}.hint{font-size:13px;color:#aaa;text-align:center;margin-top:8px}.hint:empty{display:none}button:focus-visible,input[type=range]:focus-visible{outline:2px solid #999;outline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes emerge{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:480px){.app{width:calc(100% - 36px)}.search{height:62px;border-radius:16px;padding:0 18px;gap:13px}#word{font-size:24px}.search svg{width:19px;height:19px}.voice-panel,.hanzi-grid{border-radius:16px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <input id="word" type="search" aria-label="Китайское слово или фраза" lang="zh-CN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="results">
+  </div>
+  <section id="results" class="results" hidden>
+    <div class="voice-panel">
+      <div class="voice-top">
+        <button type="button" class="repeat" id="repeatButton" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.4 9A7.5 7.5 0 0 1 19 7l1 5M4 12l1 5a7.5 7.5 0 0 0 12.6-2"/></svg><span id="repeatLabel">Повторять</span></button>
+        <output for="speedSlider" class="speed-value" id="speedValue">100%</output>
+      </div>
+      <input id="speedSlider" class="speed-slider" type="range" min="10" max="100" step="1" value="100" aria-label="Скорость произношения">
+      <div class="scale" aria-hidden="true"><span>10%</span><span>100%</span></div>
+    </div>
+    <div class="stroke-section stroke-empty" id="strokeSection">
+      <div class="hanzi-grid" id="hanziGrid"><div class="grid-v"></div><div class="grid-h"></div><div id="hanziTarget"></div><div class="hanzi-fallback" id="hanziFallback"></div></div>
+      <div class="stroke-nav">
+        <button type="button" class="stroke-button" id="prevChar" aria-label="Предыдущий иероглиф" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="stroke-button" id="strokePlay" aria-label="Прорисовка иероглифа" aria-pressed="false" disabled><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.7v12.6c0 .72.79 1.16 1.4.77l9.05-6.3a.93.93 0 0 0 0-1.54L9.4 4.93A.91.91 0 0 0 8 5.7z"/></svg><svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
+        <button type="button" class="stroke-button" id="nextChar" aria-label="Следующий иероглиф" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="hint" id="hint" role="status" aria-live="polite"></div>
+    <div class="sources"><a id="wordTrainLink" target="_blank" rel="noopener noreferrer" hidden></a><a id="charTrainLink" target="_blank" rel="noopener noreferrer" hidden></a><a id="strokeSource" href="https://hanziwriter.org/" target="_blank" rel="noopener noreferrer" hidden>Hanzi Writer</a></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), input=$('word'), app=$('app'), results=$('results'), hint=$('hint'), wordLink=$('wordTrainLink'), charLink=$('charTrainLink'), strokeSection=$('strokeSection'), grid=$('hanziGrid'), target=$('hanziTarget'), fallback=$('hanziFallback'), prev=$('prevChar'), next=$('nextChar'), drawButton=$('strokePlay'), playIcon=$('playIcon'), pauseIcon=$('pauseIcon'), repeatButton=$('repeatButton'), repeatLabel=$('repeatLabel'), slider=$('speedSlider');
+const synth=window.speechSynthesis, clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+let characters=[],charIndex=0,isComposing=false,committed='',wordSpeed=100,voices=[],speechRepeating=false,speechTimer=null,speechGeneration=0,activeUtterance=null;
+let writer=null,writerReady=false,writerFailed=false,writerGeneration=0,drawMode='idle',loopStarted=false,drawPhase='idle',drawWaitTimer=null,drawWaitStarted=0,drawWaitRemaining=0,drawWaitCallback=null,drawLoopToken=0,gridSize=280,layoutFrame=0;
+function setLink(anchor,value){const text=(value||'').trim();anchor.hidden=!text;if(!text){anchor.removeAttribute('href');anchor.textContent='';return}anchor.href='https://www.trainchinese.com/v2/wordDetails.php?searchWord='+encodeURIComponent(text)+'&tcLanguage=ru';anchor.textContent='TrainChinese · '+text;}
+function loadVoices(){voices=synth?.getVoices?.()||[];}
+function chineseVoice(){if(!voices.length)loadVoices();const isChinese=v=>/^(zh|cmn)(?:[-_]|$)/i.test(v.lang||'');const mainland=v=>/^(zh[-_](CN|Hans|SG)|cmn)(?:[-_]|$)/i.test(v.lang||'');return voices.find(v=>isChinese(v)&&/(^|[\s_-])han([\s_-]|$)|漢|汉|х[аa]нь/i.test(v.name+' '+v.voiceURI))||voices.find(v=>mainland(v)&&/ting[\s\-_.]*ting|婷婷/i.test(v.name+' '+v.voiceURI))||voices.find(mainland)||voices.find(isChinese)||null;}
+function updateSpeechButtons(){repeatButton.classList.toggle('active',speechRepeating);repeatButton.setAttribute('aria-pressed',String(speechRepeating));repeatLabel.textContent=speechRepeating?'Остановить':'Повторять';}
+function stopSpeech(){speechGeneration++;clearTimeout(speechTimer);speechTimer=null;speechRepeating=false;activeUtterance=null;if(synth&&(synth.speaking||synth.pending))synth.cancel();updateSpeechButtons();}
+function utter(text,generation,onEnd){if(!text||!synth||!window.SpeechSynthesisUtterance){hint.textContent='Озвучивание недоступно';onEnd?.(false);return}const u=new SpeechSynthesisUtterance(text),voice=chineseVoice();activeUtterance=u;u.lang=voice?.lang||'zh-CN';if(voice)u.voice=voice;u.rate=wordSpeed/100;u.pitch=1;u.volume=1;let ended=false;function finish(ok){if(ended)return;ended=true;if(generation!==speechGeneration)return;if(activeUtterance===u)activeUtterance=null;if(!ok)hint.textContent='Не удалось воспроизвести. Проверьте китайский голос в настройках устройства.';onEnd?.(ok);}u.onend=()=>finish(true);u.onerror=()=>finish(false);try{synth.resume();synth.speak(u);}catch(_){finish(false);}}
+function speakOnce(text=committed){if(!text)return;stopSpeech();hint.textContent='';utter(text,speechGeneration);}
+function toggleRepeating(){if(speechRepeating){stopSpeech();return}if(!committed)return;stopSpeech();hint.textContent='';speechRepeating=true;updateSpeechButtons();const generation=speechGeneration;function cycle(){if(generation!==speechGeneration||!speechRepeating)return;utter(committed,generation,ok=>{if(generation!==speechGeneration||!speechRepeating)return;if(!ok){stopSpeech();return}speechTimer=setTimeout(cycle,1000);});}cycle();}
+function updateSpeed(){wordSpeed=Number(slider.value);$('speedValue').textContent=wordSpeed+'%';slider.style.setProperty('--progress',((wordSpeed-10)/90*100)+'%');slider.setAttribute('aria-valuetext',wordSpeed+'%');}
+slider.addEventListener('input',updateSpeed);updateSpeed();repeatButton.addEventListener('click',toggleRepeating);loadVoices();synth?.addEventListener?.('voiceschanged',loadVoices);
+function selectedChar(){return characters[charIndex]||'';}
+function updateCharacterUI(){const found=!!selectedChar();strokeSection.classList.toggle('stroke-empty',!found);drawButton.disabled=!found||writerFailed;prev.disabled=!found||charIndex===0;next.disabled=!found||charIndex>=characters.length-1;$('count').textContent=found?`${charIndex+1}/${characters.length}`:'';setLink(charLink,selectedChar()===committed?'':selectedChar());$('strokeSource').hidden=!found;}
+function fallbackChar(text){fallback.textContent=text||'';fallback.style.display=text?'grid':'none';}
+  function extractHan(text) {
+    try { return Array.from(text || "").filter(ch => /\p{Script=Han}/u.test(ch)); }
+    catch (_) { return Array.from(text || "").filter(ch => /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(ch)); }
+  }
+  function updateDrawIcon() {
+    const playing = drawMode === "playing";
+    playIcon.style.display = playing ? "none" : "";
+    pauseIcon.style.display = playing ? "" : "none";
+    drawButton.setAttribute("aria-label", playing ? "Пауза прорисовки" : "Прорисовка иероглифа");
+    drawButton.setAttribute("aria-pressed", String(playing));
+  }
+  // Stroke data: https://github.com/chanind/hanzi-writer-data
+  // Speech rate: https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/rate
+  function writerOptions() {
+    return {
+      width: gridSize,
+      height: gridSize,
+      padding: Math.max(8, Math.round(gridSize * .08)),
+      showOutline: true,
+      showCharacter: false,
+      strokeColor: "#000000",
+      outlineColor: "#bcbcbc",
+      strokeAnimationSpeed: 1,
+      strokeFadeDuration: 480,
+      delayBetweenStrokes: 330,
+      renderer: "svg",
+      charDataLoader: (character, success, failure) => {
+        fetch("https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/" + encodeURIComponent(character) + ".json")
+          .then(response => {
+            if (!response.ok) throw new Error("Нет данных иероглифа");
+            return response.json();
+          })
+          .then(success).catch(failure);
+      }
+    };
+  }
+  // A controlled endless animation rather than the native hard-reset loop:
+  // draw -> briefly hold the completed character -> fade it away -> redraw.
+  // Both Hanzi Writer phases and the pauses BETWEEN phases can be frozen.
+  function cancelDrawWait() {
+    clearTimeout(drawWaitTimer);
+    drawWaitTimer = null;
+    drawWaitCallback = null;
+    drawWaitRemaining = 0;
+  }
+  function tickDrawWait() {
+    if (drawMode !== "playing" || drawWaitTimer !== null || !drawWaitCallback) return;
+    drawWaitStarted = performance.now();
+    drawWaitTimer = window.setTimeout(() => {
+      drawWaitTimer = null;
+      const callback = drawWaitCallback;
+      drawWaitCallback = null;
+      drawWaitRemaining = 0;
+      if (drawMode === "playing") callback?.();
+    }, drawWaitRemaining);
+  }
+  function waitDraw(ms, phase, callback) {
+    cancelDrawWait();
+    drawPhase = phase;
+    drawWaitRemaining = ms;
+    drawWaitCallback = callback;
+    tickDrawWait();
+  }
+  function pauseDrawWait() {
+    if (drawWaitTimer === null) return;
+    drawWaitRemaining = Math.max(0,
+      drawWaitRemaining - (performance.now() - drawWaitStarted));
+    clearTimeout(drawWaitTimer);
+    drawWaitTimer = null;
+  }
+  function startDrawCycle(token) {
+    if (token !== drawLoopToken || !writer || !writerReady || drawMode !== "playing") return;
+    drawPhase = "drawing";
+    try {
+      writer.animateCharacter({
+        onComplete: result => {
+          if (token !== drawLoopToken || result?.canceled) return;
+          // The full character stays visible briefly before dissolving.
+          waitDraw(650, "hold", () => fadeDrawCycle(token));
+        }
+      });
+    } catch (_) { stopDrawLoopOnError(token); }
+  }
+  function fadeDrawCycle(token) {
+    if (token !== drawLoopToken || drawMode !== "playing") return;
+    drawPhase = "fading";
+    try {
+      writer.hideCharacter({
+        duration: 750,
+        onComplete: result => {
+          if (token !== drawLoopToken || result?.canceled) return;
+          waitDraw(130, "gap", () => startDrawCycle(token));
+        }
+      });
+    } catch (_) { stopDrawLoopOnError(token); }
+  }
+  function stopDrawLoopOnError(token) {
+    if (token !== drawLoopToken) return;
+    cancelDrawWait();
+    loopStarted = false;
+    drawPhase = "idle";
+    drawMode = "idle";
+    updateDrawIcon();
+  }
+  function runDrawLoop() {
+    if (!writerReady || !writer || writerFailed || drawMode !== "playing" || loopStarted) return;
+    loopStarted = true;
+    drawLoopToken++;
+    startDrawCycle(drawLoopToken);
+  }
+  function renderSelected() {
+    const ch = selectedChar();
+    // Invalidate all callbacks from the previously selected character.
+    drawLoopToken++;
+    cancelDrawWait();
+    drawPhase = "idle";
+    writerGeneration++;
+    const generation = writerGeneration;
+    writerReady = false;
+    writerFailed = false;
+    drawMode = "idle";
+    loopStarted = false;
+    updateDrawIcon();
+    updateCharacterUI();
+    fallbackChar("");
+    target.style.visibility="visible"; grid.removeAttribute("title");
+    if (!ch) {
+      if (writer) { try { writer.pauseAnimation(); } catch (_) {} }
+      target.innerHTML = "";
+      writer = null;
+      return;
+    }
+    if (!window.HanziWriter) {
+      writerFailed = true;
+      updateCharacterUI();
+      fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+      return;
+    }
+    try {
+      let ready;
+      if (!writer) {
+        writer = HanziWriter.create("hanziTarget", ch, writerOptions());
+        ready = writer.getCharacterData();
+      } else {
+        ready = writer.setCharacter(ch);
+      }
+      Promise.resolve(ready).then(() => {
+        if (generation !== writerGeneration) return;
+        writerReady = true;
+        fallbackChar("");
+        if (drawMode === "playing") runDrawLoop();
+      }).catch(() => {
+        if (generation !== writerGeneration) return;
+        writerFailed = true;
+        updateCharacterUI();
+        drawMode = "idle";
+        updateDrawIcon();
+        fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+      });
+    } catch (_) {
+      if (generation !== writerGeneration) return;
+      writerFailed = true;
+      updateCharacterUI();
+      fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+    }
+  }
+  function toggleDraw() {
+    if (!selectedChar() || writerFailed) return;
+    if (drawMode === "playing") {
+      if (loopStarted) {
+        if (drawPhase === "drawing" || drawPhase === "fading") {
+          try { writer.pauseAnimation(); } catch (_) {}
+        } else {
+          pauseDrawWait();
+        }
+      }
+      drawMode = "paused";
+    } else if (drawMode === "paused") {
+      drawMode = "playing";
+      if (loopStarted) {
+        if (drawPhase === "drawing" || drawPhase === "fading") {
+          try { writer.resumeAnimation(); } catch (_) {}
+        } else {
+          tickDrawWait();
+        }
+      } else {
+        runDrawLoop();
+      }
+    } else {
+      drawMode = "playing";
+      runDrawLoop(); // Data-loading callback will start the loop when ready.
+    }
+    updateDrawIcon();
+  }
+
+drawButton.addEventListener('click',toggleDraw);
+function selectIndex(delta){const n=clamp(charIndex+delta,0,Math.max(0,characters.length-1));if(n===charIndex)return;charIndex=n;renderSelected();}
+prev.addEventListener('click',()=>selectIndex(-1));next.addEventListener('click',()=>selectIndex(1));
+// Tap the grid to hear just the selected character; play button animates the strokes.
+grid.setAttribute('role','button');grid.tabIndex=0;grid.setAttribute('aria-label','Озвучить текущий иероглиф');grid.addEventListener('click',()=>speakOnce(selectedChar()));grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speakOnce(selectedChar());}});
+function onTextChanged(){if(isComposing)return;const value=input.value.trim();if(value===committed)return;stopSpeech();hint.textContent='';committed=value;app.classList.toggle('has-text',!!value);results.hidden=!value;setLink(wordLink,value);const old=selectedChar();characters=extractHan(value);charIndex=0;layout();if(old!==selectedChar()||!writerReady)renderSelected();else updateCharacterUI();scheduleLayout();}
+input.addEventListener('compositionstart',()=>{isComposing=true;});input.addEventListener('compositionend',()=>{isComposing=false;onTextChanged();});input.addEventListener('input',onTextChanged);input.addEventListener('search',onTextChanged);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!isComposing&&e.keyCode!==229){e.preventDefault();onTextChanged();if(committed){input.blur();speakOnce();}}});
+function layout(){const height=window.visualViewport?.height||window.innerHeight;document.documentElement.style.setProperty('--view-height',height+'px');const max=Math.min(300,app.clientWidth,Math.max(120,height*.43));const size=Math.floor(max);if(size===gridSize)return;gridSize=size;document.documentElement.style.setProperty('--hanzi-size',size+'px');if(writer)try{writer.updateDimensions({width:size,height:size,padding:Math.max(8,Math.round(size*.08))});}catch(_){};}
+function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(layout);}
+window.visualViewport?.addEventListener('resize',scheduleLayout);window.addEventListener('resize',scheduleLayout);window.addEventListener('pagehide',stopSpeech);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();if(drawMode==='playing')toggleDraw();}});
+try{input.value=decodeURIComponent(location.hash.slice(1));}catch(_){};layout();onTextChanged();updateCharacterUI();updateDrawIcon();
+})();
+</script>
+</body>
+</html>
