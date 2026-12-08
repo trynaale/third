@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Chinese</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--view-height:100svh;--active-top:max(18px,env(safe-area-inset-top));--hanzi-size:max(110px,min(300px,calc(100vw - 36px),calc(var(--view-height) - var(--active-top) - 416px)));--app-top:clamp(72px,calc(var(--view-height)*.34),340px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000}body{min-height:100svh;overflow-x:hidden;-webkit-font-smoothing:antialiased}button,input{-webkit-tap-highlight-color:transparent;font:inherit}button{touch-action:manipulation;cursor:pointer}svg{display:block;pointer-events:none}[hidden]{display:none!important}
+.app{position:absolute;left:50%;top:var(--app-top);transform:translateX(-50%);width:min(560px,calc(100% - 36px));padding-bottom:max(12px,env(safe-area-inset-bottom));transition:top 650ms cubic-bezier(.22,.75,.22,1)}.app.has-text{top:var(--active-top)}
+.search{height:62px;width:100%;display:flex;gap:13px;align-items:center;padding:0 18px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #ffffff0a}.search svg{width:19px;height:19px;flex-shrink:0;color:#737373}#word{color-scheme:light;color:#000;background:transparent;border:0;outline:none;min-width:0;width:100%;height:100%;padding:0;border-radius:0;font-size:24px;letter-spacing:.2px;caret-color:#000}#word::-webkit-search-cancel-button,#word::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.results{margin-top:16px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity 320ms ease,transform 420ms cubic-bezier(.22,.75,.22,1)}.results.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}.voice-panel{display:grid;gap:12px}.speed-panel{display:flex;align-items:center;background:transparent;padding:0;height:30px}.speed-slider{display:block;appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;color-scheme:dark}.speed-slider::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:#fff}.speed-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;background:#fff;border:0;border-radius:50%;margin-top:-7.5px;box-shadow:none}.speed-slider::-moz-range-track{height:3px;background:#fff;border-radius:3px}.speed-slider::-moz-range-progress{height:3px;background:#fff}.speed-slider::-moz-range-thumb{width:18px;height:18px;background:#fff;border:0;border-radius:50%}
+.speak{display:grid;place-items:center;min-height:60px;width:100%;background:#fff;color:#000;border:0;border-radius:16px;padding:0}.speak:active{transform:scale(.985)}.chatgpt-link{text-decoration:none}.chatgpt-link:active{transform:scale(.985)}
+.stroke-section{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:12px}.stroke-empty{display:none}.hanzi-grid{position:relative;cursor:pointer;touch-action:manipulation;width:var(--hanzi-size);height:var(--hanzi-size);background:#fff;border-radius:16px;overflow:hidden;isolation:isolate;color:#000}.grid-v,.grid-h{position:absolute;background:#dedede;pointer-events:none}.grid-v{height:100%;width:1px;left:50%}.grid-h{width:100%;height:1px;top:50%}#hanziTarget{position:absolute;inset:0;display:grid;place-items:center}#hanziTarget svg{width:100%;height:100%}.hanzi-fallback{position:absolute;inset:0;display:none;place-items:center;font-size:calc(var(--hanzi-size)*.66);font-family:"Kaiti SC",KaiTi,serif;color:#b1b1b1;pointer-events:none}.stroke-nav{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.stroke-button{display:grid;place-items:center;width:58px;height:52px;border:1px solid #353535;background:#101010;color:#686868;border-radius:14px;padding:0;transition:transform .16s}.stroke-button svg{width:23px;height:23px}.stroke-button:active{transform:scale(.94)}.stroke-button:disabled{background:#101010;border-color:#353535;color:#686868;cursor:default;opacity:1}.hint{font-size:13px;color:#aaa;text-align:center;margin-top:8px}.hint:empty{display:none}button:focus-visible,input[type=range]:focus-visible,.hanzi-grid:focus-visible{outline:2px solid #999;outline-offset:3px}
+@media(min-width:481px){:root{--hanzi-size:max(110px,min(300px,calc(100vw - 40px),calc(var(--view-height) - var(--active-top) - 422px)))}.app{width:min(560px,calc(100% - 40px))}.search{height:68px;padding:0 21px;gap:16px;border-radius:18px}#word{font-size:25px}.search svg{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <form class="search" id="searchForm" role="search">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <input id="word" type="search" aria-label="Китайское слово или фраза" lang="zh-CN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="results">
+  </form>
+  <section id="results" class="results" hidden>
+    <div class="voice-panel" id="voicePanel">
+      <div class="speed-panel"><input id="speedSlider" class="speed-slider" type="range" min="10" max="100" step="1" value="100" aria-label="Скорость произношения"></div>
+      <button type="button" class="speak" id="speakButton" aria-label="Произнести слово или фразу"></button>
+      <a class="speak chatgpt-link" id="chatgptLink" aria-label="Открыть слово или фразу в ChatGPT" href="https://chatgpt.com/"></a>
+      <a class="speak chatgpt-link" id="chatgptCharLink" aria-label="Открыть выбранный иероглиф в ChatGPT" href="https://chatgpt.com/" hidden></a>
+    </div>
+    <div class="stroke-section stroke-empty" id="strokeSection">
+      <div class="hanzi-grid" id="hanziGrid" role="button" tabindex="0" aria-label="Начать прорисовку иероглифа" aria-pressed="false" aria-disabled="true"><div class="grid-v"></div><div class="grid-h"></div><div id="hanziTarget"></div><div class="hanzi-fallback" id="hanziFallback"></div></div>
+      <div class="stroke-nav" id="strokeNav">
+        <button type="button" class="stroke-button" id="prevChar" aria-label="Предыдущий иероглиф" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+
+        <button type="button" class="stroke-button" id="strokePlay" aria-label="Начать прорисовку иероглифа" aria-pressed="false" disabled><svg id="strokePlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.7v12.6a.9.9 0 0 0 1.4.77l9.05-6.3a.93.93 0 0 0 0-1.54L9.4 4.93A.9.9 0 0 0 8 5.7Z"/></svg><svg id="strokeStopIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
+        <button type="button" class="stroke-button" id="nextChar" aria-label="Следующий иероглиф" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+
+      </div>
+    </div>
+    <div class="hint" id="hint" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), input=$('word'), app=$('app'), results=$('results'), hint=$('hint'), strokeSection=$('strokeSection'), grid=$('hanziGrid'), target=$('hanziTarget'), fallback=$('hanziFallback'), prev=$('prevChar'), next=$('nextChar'), drawButton=$('strokePlay'), slider=$('speedSlider');
+const synth=window.speechSynthesis, clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+let characters=[],charIndex=0,isComposing=false,committed='',wordSpeed=100,voices=[],speechGeneration=0,activeUtterance=null;
+let writer=null,writerReady=false,writerFailed=false,writerGeneration=0,drawMode='idle',loopStarted=false,drawPhase='idle',drawWaitTimer=null,drawWaitStarted=0,drawWaitRemaining=0,drawWaitCallback=null,drawLoopToken=0,gridSize=280,layoutFrame=0;
+function loadVoices(){voices=synth?.getVoices?.()||[];}
+function chineseVoice(){if(!voices.length)loadVoices();const isChinese=v=>/^(zh|cmn)(?:[-_]|$)/i.test(v.lang||'');const mainland=v=>/^(zh[-_](CN|Hans|SG)|cmn)(?:[-_]|$)/i.test(v.lang||'');return voices.find(v=>isChinese(v)&&/(^|[\s_-])han([\s_-]|$)|漢|汉|х[аa]нь/i.test(v.name+' '+v.voiceURI))||voices.find(v=>mainland(v)&&/ting[\s\-_.]*ting|婷婷/i.test(v.name+' '+v.voiceURI))||voices.find(mainland)||voices.find(isChinese)||null;}
+function stopSpeech(){speechGeneration++;activeUtterance=null;if(synth&&(synth.speaking||synth.pending))synth.cancel();}
+function speakOnce(text=committed){if(!text)return;stopSpeech();hint.textContent='';if(!synth||!window.SpeechSynthesisUtterance){hint.textContent='Озвучивание недоступно';return}const generation=speechGeneration,u=new SpeechSynthesisUtterance(text),voice=chineseVoice();activeUtterance=u;u.lang=voice?.lang||'zh-CN';if(voice)u.voice=voice;u.rate=wordSpeed/100;u.pitch=1;u.volume=1;function finish(ok){if(generation!==speechGeneration)return;if(activeUtterance===u)activeUtterance=null;if(!ok)hint.textContent='Не удалось воспроизвести. Проверьте китайский голос в настройках устройства.';}u.onend=()=>finish(true);u.onerror=()=>finish(false);try{synth.resume();synth.speak(u);}catch(_){finish(false);}}
+function updateSpeed(){wordSpeed=Number(slider.value);slider.setAttribute('aria-valuetext',wordSpeed+'%');}
+slider.addEventListener('input',updateSpeed);updateSpeed();$('speakButton').addEventListener('click',()=>speakOnce());loadVoices();synth?.addEventListener?.('voiceschanged',loadVoices);
+function selectedChar(){return characters[charIndex]||'';}
+function gptURL(text){return 'https://chatgpt.com/?q='+encodeURIComponent(text);}
+function updateCharacterUI(){const found=!!selectedChar(),link=$('chatgptCharLink');link.hidden=!found;if(found)link.href=gptURL(selectedChar());strokeSection.classList.toggle('stroke-empty',!found);grid.setAttribute("aria-disabled",String(!found||writerFailed));drawButton.disabled=!found||writerFailed;prev.disabled=!found||charIndex===0;next.disabled=!found||charIndex>=characters.length-1;}
+function fallbackChar(text){fallback.textContent=text||'';fallback.style.display=text?'grid':'none';}
+  function extractHan(text) {
+    try { return Array.from(text || "").filter(ch => /\p{Script=Han}/u.test(ch)); }
+    catch (_) { return Array.from(text || "").filter(ch => /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/.test(ch)); }
+  }
+  function updateDrawState() {
+    const playing = drawMode === "playing";
+    const action = playing ? "Приостановить прорисовку иероглифа" : drawMode === "paused" ? "Продолжить прорисовку иероглифа" : "Начать прорисовку иероглифа";
+    grid.setAttribute("aria-label", action);
+    grid.setAttribute("aria-pressed", String(playing));
+    drawButton.setAttribute("aria-label", action);
+    drawButton.setAttribute("aria-pressed", String(playing));
+    $('strokePlayIcon').toggleAttribute('hidden',playing);
+    $('strokeStopIcon').toggleAttribute('hidden',!playing);
+  }
+  function writerOptions() {
+    return {
+      width: gridSize,
+      height: gridSize,
+      padding: Math.max(8, Math.round(gridSize * .08)),
+      showOutline: true,
+      showCharacter: false,
+      strokeColor: "#000000",
+      outlineColor: "#bcbcbc",
+      strokeAnimationSpeed: 1,
+      strokeFadeDuration: 480,
+      delayBetweenStrokes: 330,
+      renderer: "svg",
+      charDataLoader: (character, success, failure) => {
+        fetch("https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/" + encodeURIComponent(character) + ".json")
+          .then(response => {
+            if (!response.ok) throw new Error("Нет данных иероглифа");
+            return response.json();
+          })
+          .then(success).catch(failure);
+      }
+    };
+  }
+  // A controlled endless animation rather than the native hard-reset loop:
+  // draw -> briefly hold the completed character -> fade it away -> redraw.
+  // Pause preserves the current frame and all remaining wait time.
+  function cancelDrawWait() {
+    clearTimeout(drawWaitTimer);
+    drawWaitTimer = null;
+    drawWaitCallback = null;
+    drawWaitRemaining = 0;
+  }
+  function pauseDrawWait() {
+    if (drawWaitTimer === null) return;
+    clearTimeout(drawWaitTimer);
+    drawWaitTimer = null;
+    drawWaitRemaining = Math.max(0, drawWaitRemaining - (performance.now() - drawWaitStarted));
+  }
+  function tickDrawWait() {
+    if (drawMode !== "playing" || drawWaitTimer !== null || !drawWaitCallback) return;
+    drawWaitStarted = performance.now();
+    drawWaitTimer = window.setTimeout(() => {
+      drawWaitTimer = null;
+      const callback = drawWaitCallback;
+      drawWaitCallback = null;
+      drawWaitRemaining = 0;
+      if (drawMode === "playing") callback?.();
+    }, drawWaitRemaining);
+  }
+  function waitDraw(ms, phase, callback) {
+    cancelDrawWait();
+    drawPhase = phase;
+    drawWaitRemaining = ms;
+    drawWaitCallback = callback;
+    tickDrawWait();
+  }
+  function startDrawCycle(token) {
+    if (token !== drawLoopToken || !writer || !writerReady || drawMode !== "playing") return;
+    drawPhase = "drawing";
+    try {
+      writer.animateCharacter({
+        onComplete: result => {
+          if (token !== drawLoopToken || result?.canceled) return;
+          // The full character stays visible briefly before dissolving.
+          waitDraw(650, "hold", () => fadeDrawCycle(token));
+        }
+      });
+    } catch (_) { stopDrawLoopOnError(token); }
+  }
+  function fadeDrawCycle(token) {
+    if (token !== drawLoopToken || drawMode !== "playing") return;
+    drawPhase = "fading";
+    try {
+      writer.hideCharacter({
+        duration: 750,
+        onComplete: result => {
+          if (token !== drawLoopToken || result?.canceled) return;
+          waitDraw(130, "gap", () => startDrawCycle(token));
+        }
+      });
+    } catch (_) { stopDrawLoopOnError(token); }
+  }
+  function stopDrawLoopOnError(token) {
+    if (token !== drawLoopToken) return;
+    cancelDrawWait();
+    loopStarted = false;
+    drawPhase = "idle";
+    drawMode = "idle";
+    updateDrawState();
+  }
+  function runDrawLoop() {
+    if (!writerReady || !writer || writerFailed || drawMode !== "playing" || loopStarted) return;
+    loopStarted = true;
+    drawLoopToken++;
+    startDrawCycle(drawLoopToken);
+  }
+  function renderSelected() {
+    const ch = selectedChar();
+    // Invalidate all callbacks from the previously selected character.
+    drawLoopToken++;
+    cancelDrawWait();
+    drawPhase = "idle";
+    writerGeneration++;
+    const generation = writerGeneration;
+    writerReady = false;
+    writerFailed = false;
+    drawMode = "idle";
+    loopStarted = false;
+    updateDrawState();
+    updateCharacterUI();
+    fallbackChar(ch);
+    target.style.visibility="hidden"; grid.removeAttribute("title");
+    if (!ch) {
+      if (writer) { try { writer.pauseAnimation(); } catch (_) {} }
+      target.innerHTML = "";
+      writer = null;
+      return;
+    }
+    if (!window.HanziWriter) {
+      writerFailed = true;
+      updateCharacterUI();
+      fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+      return;
+    }
+    try {
+      let ready;
+      if (!writer) {
+        writer = HanziWriter.create("hanziTarget", ch, writerOptions());
+        ready = writer.getCharacterData();
+      } else {
+        ready = writer.setCharacter(ch);
+      }
+      Promise.resolve(ready).then(() => {
+        if (generation !== writerGeneration) return;
+        writerReady = true;
+        target.style.visibility="visible";
+        fallbackChar("");
+        if (drawMode === "playing") runDrawLoop();
+      }).catch(() => {
+        if (generation !== writerGeneration) return;
+        writerFailed = true;
+      updateCharacterUI();
+        drawMode = "idle";
+        updateDrawState();
+        fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+      });
+    } catch (_) {
+      if (generation !== writerGeneration) return;
+      writerFailed = true;
+      updateCharacterUI();
+      fallbackChar(ch); target.style.visibility="hidden"; grid.setAttribute("title", "Данные порядка черт недоступны");
+    }
+  }
+  function toggleDraw() {
+    if (!selectedChar() || writerFailed) return;
+    if (drawMode === "playing") {
+      drawMode = "paused";
+      pauseDrawWait();
+      if (writerReady && writer && (drawPhase === "drawing" || drawPhase === "fading")) {
+        try { writer.pauseAnimation(); }
+        catch (_) { stopDrawLoopOnError(drawLoopToken); }
+      }
+    } else if (drawMode === "paused") {
+      drawMode = "playing";
+      if (!loopStarted) {
+        runDrawLoop();
+      } else if (drawWaitCallback) {
+        tickDrawWait();
+      } else if (writerReady && writer && (drawPhase === "drawing" || drawPhase === "fading")) {
+        try { writer.resumeAnimation(); }
+        catch (_) { stopDrawLoopOnError(drawLoopToken); }
+      }
+    } else {
+      drawMode = "playing";
+      runDrawLoop();
+    }
+    updateDrawState();
+  }
+grid.addEventListener('click',toggleDraw);
+drawButton.addEventListener('click',toggleDraw);
+grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)toggleDraw();}});
+function selectIndex(delta){const n=clamp(charIndex+delta,0,Math.max(0,characters.length-1));if(n===charIndex)return;charIndex=n;renderSelected();}
+prev.addEventListener('click',()=>selectIndex(-1));next.addEventListener('click',()=>selectIndex(1));
+// A draft in the search field never changes the committed results until Search/Enter.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let transitionToken=0,pendingValue=null;
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,reducedMotion.matches?0:ms));
+function setResultsVisible(visible){
+ results.classList.toggle('is-visible',visible);
+ results.inert=!visible;
+}
+function showCommitted(value){
+ committed=value;
+ hint.textContent='';
+ $('chatgptLink').href=gptURL(value);
+ characters=extractHan(value);charIndex=0;
+ results.hidden=!value;
+ app.classList.toggle('has-text',!!value);
+ updateCharacterUI();layout();renderSelected();scheduleLayout();
+}
+async function submitSearch(){
+ if(isComposing)return;
+ const value=input.value.trim();
+ input.blur();
+ if(value===pendingValue)return;
+ if(pendingValue===null&&value===committed)return;
+ const token=++transitionToken;
+ pendingValue=value;
+ stopSpeech();
+ if(drawMode==='playing')toggleDraw();
+ const wasVisible=!results.hidden;
+ if(wasVisible){
+   setResultsVisible(false);
+   await delay(330);
+   if(token!==transitionToken)return;
+ }
+ showCommitted(value);
+ if(value){
+   // On the first search, let the search bar glide upward before the controls appear.
+   await delay(wasVisible?30:420);
+   if(token!==transitionToken)return;
+   setResultsVisible(true);
+ }
+ pendingValue=null;
+}
+input.addEventListener('compositionstart',()=>{isComposing=true;});
+input.addEventListener('compositionend',()=>{isComposing=false;});
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&(e.isComposing||isComposing||e.keyCode===229))return;
+ if(e.key==='Enter'){e.preventDefault();submitSearch();}
+});
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();if(!isComposing)submitSearch();});
+// Keep the full layout intact while editing, even if the mobile keyboard reduces the viewport.
+const touchDevice=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+function visibleHeight(){return window.visualViewport?.height||window.innerHeight;}
+let fullHeight=visibleHeight(),lastWidth=window.innerWidth;
+function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(layout);}
+function layout(){
+ const height=visibleHeight(),visual=window.visualViewport;
+ const width=window.innerWidth;
+ if(width!==lastWidth){lastWidth=width;fullHeight=height;}
+ const focused=document.activeElement===input;
+ const contracted=touchDevice&&height<fullHeight-100;
+ if(Math.abs((visual?.scale||1)-1)<.05&&(!touchDevice||(!focused&&!contracted)||height>fullHeight))fullHeight=height;
+ document.documentElement.style.setProperty('--view-height',fullHeight+'px');
+ if(results.hidden||!characters.length)return;
+ const size=Math.round(grid.clientWidth);
+ if(!size||size===gridSize)return;
+ gridSize=size;
+ if(writer)try{writer.updateDimensions({width:size,height:size,padding:Math.max(8,Math.round(size*.08))});}catch(_){}
+}
+input.addEventListener('blur',()=>{scheduleLayout();setTimeout(scheduleLayout,350);setTimeout(scheduleLayout,750);});
+window.visualViewport?.addEventListener('resize',scheduleLayout);window.addEventListener('resize',scheduleLayout);
+window.addEventListener('orientationchange',()=>{fullHeight=visibleHeight();scheduleLayout();setTimeout(()=>{fullHeight=visibleHeight();scheduleLayout();},500);});
+window.addEventListener('pagehide',stopSpeech);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();if(drawMode==='playing')toggleDraw();}});
+try{input.value=decodeURIComponent(location.hash.slice(1));}catch(_){};
+setResultsVisible(false);layout();updateCharacterUI();updateDrawState();
+})();
+</script>
+</body>
+</html>
